@@ -798,7 +798,7 @@ NoteLink.blotName = "nlink"; NoteLink.tagName = "SPAN"; NoteLink.className = "dn
 Media.blotName = "media"; Media.tagName = "div"; Media.className = "dn-media"; Quill.register(Media);
 Attach.blotName = "attach"; Attach.tagName = "div"; Attach.className = "dn-att"; Quill.register(Attach);
 
-const quill = new Quill("#editor", { theme: "snow", placeholder: "Yazmaya başlayın…", modules: { toolbar: false }, scrollingContainer: "#eScroll" });
+const quill = new Quill("#editor", { theme: "snow", placeholder: "Yazmaya başlayın…", modules: { toolbar: false, clipboard: { matchVisual: false } }, scrollingContainer: "#eScroll" });
 let lastRange = null;
 // Yapılacaklar kutusu: Quill hem touchstart hem (dokunmadan sonra üretilen) mousedown ile tik değiştirir → telefonda tek dokunuş iki kez çevirip eski haline getiriyordu. Dokunmadan sonraki sahte mousedown'u engelle.
 (() => { let lt = 0; quill.root.addEventListener("touchstart", () => { lt = Date.now(); }, { capture: true, passive: true });
@@ -1370,7 +1370,7 @@ function renderSettings() {
      <div class="srow" data-act="exportAll">${ic("download")}<div class="st">Yedekle / geri yükle<small>${+store.get("dnote-lastexport", 0) ? "Son yedek: " + fmtDate(+store.get("dnote-lastexport", 0)) : "Tüm notlar ve ek dosyalar tek dosyada"}</small></div></div>
      <div class="srow" data-act="optImgs">${ic("image")}<div class="st">Resimleri küçült<small>Notlardaki büyük gömülü resimleri hafifletir, uygulamayı hızlandırır</small></div></div>
      <div class="srow" data-act="importAny">${ic("upload")}<div class="st">İçe aktar<small>D-Note yedeği (.json) veya Evernote (.enex)</small></div></div>
-     <div class="setg">Hakkında</div><div class="srow" style="cursor:default"><div class="st">D-Note<small>Sürüm 37 · Bulut senkron · çevrimdışı çalışır · Firebase</small></div></div>
+     <div class="setg">Hakkında</div><div class="srow" style="cursor:default"><div class="st">D-Note<small>Sürüm 39 · Bulut senkron · çevrimdışı çalışır · Firebase</small></div></div>
      <div class="srow" data-act="logout" style="color:var(--red)">${ic("logout")}<div class="st">Oturumu kapat</div></div>`;
 }
 
@@ -2708,7 +2708,7 @@ async function buildBackup(withMedia, st) {
 }
 const tmpHost = document.createElement("div"); tmpHost.style.cssText = "position:fixed;left:-9999px;top:0;width:600px"; document.body.appendChild(tmpHost);
 let tmpQuill = null;
-function htmlToContent(html) { tmpQuill = tmpQuill || new Quill(tmpHost, { theme: "snow", modules: { toolbar: false } }); tmpQuill.setContents(tmpQuill.clipboard.convert(html), "silent"); return { content: tmpQuill.root.innerHTML, plain: tmpQuill.getText().trim() }; }
+function htmlToContent(html) { tmpQuill = tmpQuill || new Quill(tmpHost, { theme: "snow", modules: { toolbar: false, clipboard: { matchVisual: false } } }); tmpQuill.setContents(tmpQuill.clipboard.convert(html), "silent"); return { content: tmpQuill.root.innerHTML, plain: tmpQuill.getText().trim() }; }
 async function importAny(file) {
   if (!file) return; const text = await file.text(), name = file.name.toLowerCase();
   try { if (name.endsWith(".json")) await importJSON(text); else await importENEX(text); } catch (e) { console.warn(e); toast("İçe aktarma başarısız: dosya okunamadı."); }
@@ -3131,7 +3131,7 @@ async function openViewer(id) {
     const s = await getDoc(doc(db, "shared", id)); if (!s.exists()) throw new Error("yok");
     const d = s.data(); document.title = (d.title || "Not") + " – D-Note";
     $("vTitle").textContent = d.title || "Başlıksız"; $("vDate").textContent = fmtDate(d.updatedAt);
-    const vq = new Quill("#vEditor", { theme: "snow", readOnly: true, modules: { toolbar: false } });
+    const vq = new Quill("#vEditor", { theme: "snow", readOnly: true, modules: { toolbar: false, clipboard: { matchVisual: false } } });
     vq.setContents(vq.clipboard.convert(d.content || ""), "silent");
   } catch (e) { $("vErr").hidden = false; }
 }
