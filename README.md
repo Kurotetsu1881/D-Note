@@ -109,3 +109,22 @@ Sekmedeki küçük simge hâlâ eskiyse sekmeyi kapatıp açın.
 - Yedek hatırlatma (14 günde bir), Not sürüm geçmişi (not ⋯ → Sürüm geçmişi), kayıt hatası bandı, çakışma koruması (başka cihazdaki sürüm geçmişe kaydedilir),
   çevrimdışı çubuğu, "yeni sürüm hazır" onayı, düzenlenmiş tanı kaydı, Ayarlar → Resimleri küçült.
 - firestore.rules değişmedi (sürümler notun alt koleksiyonunda, mevcut kural kapsıyor).
+
+## v36
+- Açılış hızlandırıldı: Firebase giriş kontrolü artık ~3 sn beklemiyor (yönlendirme çözücüsü başlangıçta yüklenmiyor, giriş anında veriliyor).
+
+## v37
+- Açılışta Firebase'in kayıtlı oturum doğrulaması 400 ms'den uzun sürerse beklenmez (ana ekran 2-3 sn gecikmesi); doğrulama arka planda sonra yapılır.
+
+## v38-39
+- Not içinde kutucuklu liste / düz metin arasında oluşan ve her açılışta artan boş satırların kök sebebi giderildi (Quill HTML'i okurken ekrandaki mesafeye bakıp fazladan boş satır ekliyordu; artık kapalı).
+
+## v40
+- 4 yeni tema: Gece Mavisi, Orman (koyu), Lavanta, Nane (açık). Ayarlar → Tema.
+- Hız: not listesinde ilk görsel bulma önbelleğe alındı; değişiklik olmayan veritabanı bildirimlerinde ekran yeniden çizilmiyor; Firebase bağlantıları önceden ısıtılıyor.
+
+## v41
+- Yedek hatırlatıcısı 7 günde bir, "Otomatik yedek kur" (Google Drive) düğmesiyle.
+- Liste aramasında başlıkta da eşleşen kelime vurgulanır.
+- Etiket penceresinde "Önerilen etiketler" (mevcut etiketler + not içinde sık geçen kelimeler).
+- "Şablon olarak kaydet" (Not eylemleri) ve Şablonlar sayfasında kendi şablonların (hesaba senkron).

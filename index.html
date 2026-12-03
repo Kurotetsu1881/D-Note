@@ -15,6 +15,9 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com">
+<link rel="dns-prefetch" href="https://securetoken.googleapis.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -26,7 +29,8 @@ window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault()
 try {
   var t = localStorage.getItem("dnote-theme") || "light";
   var dark = t === "dark" || (t === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
-  document.documentElement.dataset.theme = t === "sepia" ? "sepia" : (dark ? "dark" : "light");
+  var TH = { sepia: 0, midnight: 1, forest: 1, lavender: 0, mint: 0 }, eff = TH[t] !== undefined ? t : (dark ? "dark" : "light");
+  document.documentElement.dataset.theme = eff; document.documentElement.dataset.tone = (dark || TH[t] === 1) ? "dark" : "light";
 } catch (e) { document.documentElement.dataset.theme = "light"; }
 </script>
 <style>
@@ -38,6 +42,10 @@ try {
 }
 [data-theme=dark]{--bg:#17181a;--text:#ececee;--muted:#9a9aa1;--line:#2b2c30;--tile:#232427;--chip:#2e2f34;--chipt:#d6d6da;--acc:#9aa4ff;--accbg:#2a2e5a;--pad:#4a4220;--padline:#6a5e2c;--card:#202124;--side:#111214;--sel:#232645;--shadow:0 6px 20px rgba(0,0,0,.5)}
 [data-theme=sepia]{--bg:#f6eedb;--text:#43362a;--muted:#8a7a63;--line:#dccfb2;--tile:#ece1c6;--chip:#e6d9ba;--chipt:#5b4a33;--acc:#7a5a2a;--accbg:#e8dbb6;--pad:#f2e3a8;--padline:#d9c46c;--card:#fbf5e6;--side:#efe4cc;--sel:#e8dbb6}
+[data-theme=midnight]{--bg:#0e1726;--text:#e6edf7;--muted:#8ea0b8;--line:#213049;--tile:#17233a;--chip:#1f2e4a;--chipt:#cdd9ec;--acc:#6cb2ff;--accbg:#1b3358;--pad:#33405e;--padline:#4a5a80;--card:#131f33;--side:#0a111d;--sel:#17294a;--shadow:0 6px 20px rgba(0,0,0,.5)}
+[data-theme=forest]{--bg:#121a15;--text:#e4efe6;--muted:#93a89a;--line:#223028;--tile:#1a261f;--chip:#243329;--chipt:#cfe2d4;--acc:#6fd08c;--accbg:#1d3a29;--pad:#3a3f22;--padline:#566030;--card:#17211b;--side:#0d130f;--sel:#1b3324;--shadow:0 6px 20px rgba(0,0,0,.5)}
+[data-theme=lavender]{--bg:#f6f2fc;--text:#2d2640;--muted:#7d7494;--line:#e0d8ef;--tile:#ece5f8;--chip:#e3d9f3;--chipt:#4a3f66;--acc:#7a4fd0;--accbg:#e6dcfa;--pad:#efe3ff;--padline:#d3bff0;--card:#fcfaff;--side:#efe9f9;--sel:#e6dcfa}
+[data-theme=mint]{--bg:#eef8f3;--text:#1f3a2e;--muted:#6b8a7a;--line:#d3e9de;--tile:#e1f2ea;--chip:#d5ece1;--chipt:#2f5543;--acc:#14915a;--accbg:#d2f0e1;--pad:#e8f5c8;--padline:#c8dd8c;--card:#f8fdfa;--side:#e5f3ec;--sel:#d2f0e1}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
 body{font-family:"Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:var(--text);background:var(--bg);overflow:hidden;font-size:13.5px}
@@ -100,7 +108,7 @@ input,textarea,select{font:inherit;color:inherit}
 .homehead h1{margin:0;font-size:21.5px;font-weight:700}
 .hdate{color:var(--muted);margin-top:3px;font-size:12.5px}
 .searchbox{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:1px solid #cfcfd6;border-radius:10px;padding:0 12px;height:34px;font-size:12px;color:var(--muted);background:var(--bg);margin-bottom:12px}
-[data-theme=dark] .searchbox{border-color:#3a3b40}
+[data-tone=dark] .searchbox{border-color:#3a3b40}
 .bigcards{display:grid;grid-template-columns:1.12fr 1fr;gap:12px;margin:22px 0 12px}
 .bigcard{position:relative;height:104px;border-radius:13px;color:#fff;overflow:hidden;font-weight:600;font-size:13.5px;display:block}
 .bigcard.green{background:var(--green)}
@@ -116,7 +124,7 @@ input,textarea,select{font:inherit;color:inherit}
 .sech a{color:var(--acc);font-size:12px;font-weight:600;cursor:pointer}
 .padbox{background:var(--pad);border:1px solid var(--padline);border-radius:12px;height:140px}
 .padbox textarea{width:100%;height:100%;border:0;outline:0;resize:none;background:transparent;padding:14px 16px;font-size:13.5px;line-height:1.5;color:#2c2a22}
-[data-theme=dark] .padbox textarea{color:#f1ead0}
+[data-tone=dark] .padbox textarea{color:#f1ead0}
 .padbox textarea::placeholder{color:#6b684f}
 .count{margin:2px -16px 0;padding:11px 16px;border-bottom:1px solid var(--line);font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#5d5d63}
 .lst{margin:0 -16px}
@@ -145,21 +153,21 @@ input,textarea,select{font:inherit;color:inherit}
 .chip .ic{width:12px;height:12px}
 .chip.pill{border-radius:20px;font-size:12px;padding:6px 13px}
 .chip.rem{background:#fff0d6;color:#8a5a00}
-[data-theme=dark] .chip.rem{background:#4a3a14;color:#ffd98a}
+[data-tone=dark] .chip.rem{background:#4a3a14;color:#ffd98a}
 .nrow.dense .ns,.nrow.dense .nth{display:none}
 .nrow.dense .nm{margin-top:3px}
 .lrow{display:flex;align-items:center;gap:12px;padding:13px 16px;margin:0 -16px;border-bottom:1px solid var(--line);cursor:pointer}
 .lrow .lt{flex:1;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lrow .lc{color:var(--muted);font-size:13.5px}
 .lrow .ic{color:#444}
-[data-theme=dark] .lrow .ic{color:#ccc}
+[data-tone=dark] .lrow .ic{color:#ccc}
 .empty{padding:48px 24px;font-size:12.5px;text-align:center;color:var(--muted);line-height:1.6}
 .empty .ic{width:38px;height:38px;opacity:.5;margin-bottom:8px}
-:root{--homebg:#f3f3f5}[data-theme=dark]{--homebg:#0f1011}[data-theme=sepia]{--homebg:#ece1c8}
+:root{--homebg:#f3f3f5}[data-theme=dark]{--homebg:#0f1011}[data-theme=sepia]{--homebg:#ece1c8}[data-theme=midnight]{--homebg:#0a111d}[data-theme=forest]{--homebg:#0d130f}[data-theme=lavender]{--homebg:#ece6f6}[data-theme=mint]{--homebg:#e3f1ea}
 #scr-home{background:var(--bg)}
 .htop{display:grid;grid-template-columns:72px 1fr 72px;align-items:center;min-height:40px;padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:6px}
 .hside{display:flex;align-items:center}.hside.r{justify-content:flex-end}
-.htop .homehead{margin:0;display:flex;flex-direction:column;align-items:center;justify-items:center;text-align:center;width:100%}.hlogo{height:40px;width:auto;display:block;margin:0 auto}[data-theme=dark] .hlogo{background:#f3f3f5;border-radius:12px;padding:3px 10px}.hdate{font-size:11px;color:var(--muted);margin-top:6px}
+.htop .homehead{margin:0;display:flex;flex-direction:column;align-items:center;justify-items:center;text-align:center;width:100%}.hlogo{height:40px;width:auto;display:block;margin:0 auto}[data-tone=dark] .hlogo{background:#f3f3f5;border-radius:12px;padding:3px 10px}.hdate{font-size:11px;color:var(--muted);margin-top:6px}
 .cards{margin:0 0 4px}
 .nbcard{position:relative;display:flex;align-items:center;gap:12px;padding:8px 6px 8px 14px;background:var(--bg);border-bottom:1px solid var(--line);cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
 .nbcard:active{background:var(--sel)}
@@ -270,7 +278,7 @@ body[data-p=search] #nav,body[data-p=search] .fab,body[data-editor=open] #nav,bo
 .arow{display:flex;align-items:center;gap:14px;padding:12px 4px;font-size:14px;border-bottom:1px solid var(--line);width:100%}
 .arow:last-child{border-bottom:0}
 .arow .ic{color:#444}
-[data-theme=dark] .arow .ic{color:#ccc}
+[data-tone=dark] .arow .ic{color:#ccc}
 .arow .st{flex:1}
 .arow.red{color:var(--red)}.arow.red .ic{color:var(--red)}
 .arow.off{opacity:.45}
@@ -285,7 +293,7 @@ body[data-p=search] #nav,body[data-p=search] .fab,body[data-editor=open] #nav,bo
 .mi{display:flex;align-items:center;gap:14px;width:100%;padding:11px 14px;border-radius:12px;font-size:13.5px}
 .mi:hover{background:var(--tile)}
 .aboutlogo{display:block;width:150px;height:auto;margin:0 auto 14px}
-.mi .ic{color:#444}[data-theme=dark] .mi .ic{color:#ccc}
+.mi .ic{color:#444}[data-tone=dark] .mi .ic{color:#ccc}
 .mi.red,.mi.red .ic{color:var(--red)}
 .msep{height:1px;background:var(--line);margin:4px 8px}
 .muser{display:flex;align-items:center;gap:12px;padding:12px 12px 14px}
@@ -739,9 +747,9 @@ const RANGES = { esize: [10, 32], tsize: [14, 48], hsize: [10, 28], hnb: [10, 28
 function applySettings() {
   [S.font, S.tfont, S.hfont, S.htfont, S.hsfont].forEach(loadFont);
   const dark = S.theme === "dark" || (S.theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
-  const eff = S.theme === "sepia" ? "sepia" : (dark ? "dark" : "light");
-  document.documentElement.dataset.theme = eff;
-  const m = qs('meta[name=theme-color]'); if (m) m.content = { light: "#ffffff", dark: "#17181a", sepia: "#f6eedb" }[eff];
+  const TONE = { sepia: 0, midnight: 1, forest: 1, lavender: 0, mint: 0 }, eff = TONE[S.theme] !== undefined ? S.theme : (dark ? "dark" : "light");
+  document.documentElement.dataset.theme = eff; document.documentElement.dataset.tone = (dark || TONE[S.theme] === 1) ? "dark" : "light";
+  const m = qs('meta[name=theme-color]'); if (m) m.content = { light: "#ffffff", dark: "#17181a", sepia: "#f6eedb", midnight: "#0e1726", forest: "#121a15", lavender: "#f6f2fc", mint: "#eef8f3" }[eff];
   const r = document.documentElement.style;
   r.setProperty("--efont", fontCss(S.font)); r.setProperty("--esize", S.esize + "px"); r.setProperty("--eweight", S.eweight); r.setProperty("--elh", S.elh);
   r.setProperty("--tsize", S.tsize + "px"); r.setProperty("--tweight", S.tweight); if (S.tfont) r.setProperty("--tfont", fontCss(S.tfont)); else r.removeProperty("--tfont");
@@ -807,7 +815,7 @@ let lastRange = null;
 /* ================= Durum ================= */
 const SHARE_ID = new URLSearchParams(location.search).get("s");
 let user = null, uid = null, notes = [], notebooks = [], tasks = [], shared = [], sharedErr = false;
-let curId = null, loadedId = null, afterLoad = null, saveTimer = null, pending = false, unsubs = [];
+let snapFC = null, curId = null, loadedId = null, afterLoad = null, saveTimer = null, pending = false, unsubs = [];
 let route = { p: "home", a: {} };
 let cal = { y: new Date().getFullYear(), m: new Date().getMonth(), sel: dayKey(Date.now()) };
 let taskDue = null, depth = 0;
@@ -856,6 +864,8 @@ else onAuthStateChanged(auth, u => { window.__authFast = true;
   qsa("[data-av]").forEach(e => e.innerHTML = avatarInner()); $("sName").textContent = u.displayName || u.email || "";
   unsubs.push(onSnapshot(query(ucol("notebooks"), orderBy("createdAt")), s => { notebooks = s.docs.map(d => ({ id: d.id, ...d.data() })); schedule(); }, e => console.warn(e)));
   unsubs.push(onSnapshot(query(ucol("notes"), orderBy("updatedAt", "desc")), { includeMetadataChanges: true }, s => {
+    const prevPend = pending, prevFC = snapFC; snapFC = s.metadata.fromCache;
+    const changed = !ready.notes || !s.docChanges || s.docChanges().length > 0 || prevFC !== snapFC || prevPend !== s.metadata.hasPendingWrites || !dataReady;
     pending = s.metadata.hasPendingWrites; __mk("snap1", " " + (s.metadata.fromCache ? "önbellek" : "sunucu") + " " + s.docs.length + "n");
     notes = s.docs.map(d => ({ id: d.id, ...d.data() }));
     if (curId) { const cd = s.docs.find(d => d.id === curId); if (cd && !(cd.metadata && cd.metadata.hasPendingWrites)) { const x = cd.data(); remoteSeen.set(curId, { t: x.updatedAt || 0, content: x.content || "", title: x.title || "" }); } }
@@ -864,9 +874,10 @@ else onAuthStateChanged(auth, u => { window.__authFast = true;
       if (s.docs.length || !s.metadata.fromCache) store.set("dnote-cnt", String(s.docs.length)); }
     if (curId && !getNote(curId) && !s.metadata.fromCache) { curId = null; loadedId = null; }
     if (!ready.notes) { ready.notes = true; launch(); setTimeout(resumeUploads, 2500); setTimeout(backupNudge, 6000); }
-    schedule(); updateStatus();
+    if (changed) schedule(); updateStatus();
   }, e => console.warn(e)));
   unsubs.push(onSnapshot(query(ucol("tasks"), orderBy("createdAt")), s => { tasks = s.docs.map(d => ({ id: d.id, ...d.data() })); schedule(); }, e => console.warn(e)));
+  unsubs.push(onSnapshot(doc(db, "users", uid, "meta", "templates"), s => { if (s.exists() && Array.isArray(s.data().items)) { UT = s.data().items; store.set("dnote-utpl", JSON.stringify(UT)); if (route.p === "templates") schedule(); } }, e => console.warn(e)));
   unsubs.push(onSnapshot(doc(db, "users", uid, "meta", "dict"), s => { if (s.exists() && Array.isArray(s.data().items)) { DICT = s.data(); store.set("dnote-dict", JSON.stringify(DICT)); } }, e => console.warn(e)));
   unsubs.push(onSnapshot(doc(db, "users", uid, "meta", "security"), s => {
     sec = s.exists() ? s.data() : {}; secCache();
@@ -1000,7 +1011,11 @@ function renderScreen() {
 }
 
 /* ---------- Not satırı ---------- */
-function firstImg(n) { if (n.kind === "visual") return n.vthumb || null; const c = n.content || "", m = /<img[^>]+src="(data:image\/[^"]+)"/.exec(c) || /data-thumb="(data:image\/[^"]+)"/.exec(c); return m ? m[1] : null; }
+const fiC = new Map();
+function firstImg(n) { if (n.kind === "visual") return n.vthumb || null; const c = n.content || "", key = (n.updatedAt || 0) + ":" + c.length, hit = fiC.get(n.id); if (hit && hit.k === key) return hit.v; const v = firstImg0(c); fiC.set(n.id, { k: key, v }); return v; }
+function firstImg0(c) { const m = /<img[^>]+src="(data:image\/[^"]+)"/.exec(c) || /data-thumb="(data:image\/[^"]+)"/.exec(c); return m ? m[1] : null; }
+const hlRe = q => new RegExp(esc(q).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "ig");
+const hlTxt = (t, q) => q ? esc(t).replace(hlRe(q), m => `<mark>${m}</mark>`) : esc(t);
 function snippet(n, q) {
   const t = (n.plain || "").replace(/\s+/g, " ").trim();
   if (!q) return esc(t.slice(0, 220));
@@ -1014,7 +1029,7 @@ function noteRow(n, q = "") {
   const acts = n.trashed ? b("c-ok", "undo", "Geri yükle", "restore") + b("c-del", "trash", "Kalıcı sil", "purge")
     : b("c-more", "dots", "Daha fazla", "more") + b("c-dl", "download", "İndir", "dl") + b("c-del", "trash", "Sil", "del");
   return `<div class="nwrap" data-w="${n.trashed ? 104 : 186}"><div class="nact">${acts}</div><div class="nrow ${S.dense ? "dense" : ""} ${n.id === curId ? "cur" : ""}" data-open="${n.id}">
-    <div class="nmain"><div class="nt">${n.pinned ? ic("pin") : ""}${lockFlag(n) ? ic("lock") : ""}<span>${esc(n.title) || "Başlıksız"}</span></div><div class="ns">${lk ? "<i>Kilitli not</i>" : (snippet(n, q) || (n.kind === "visual" ? "<i>Görsel not</i>" : "<i>Boş not</i>"))}</div></div>
+    <div class="nmain"><div class="nt">${n.pinned ? ic("pin") : ""}${lockFlag(n) ? ic("lock") : ""}<span>${hlTxt(n.title || "", q) || "Başlıksız"}</span></div><div class="ns">${lk ? "<i>Kilitli not</i>" : (snippet(n, q) || (n.kind === "visual" ? "<i>Görsel not</i>" : "<i>Boş not</i>"))}</div></div>
     ${im ? `<img class="nth" src="${im}" alt="">` : ""}
     <div class="nm">${n.reminder ? `<span class="chip rem">${ic("bell")}${fmtDT(n.reminder)}</span>` : ""}${(n.tags || []).slice(0, 3).map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div>${n.trashed ? "" : `<button class="tbtn sm nrmore" data-act="noteMenu" data-v="${n.id}">${ic("dots")}</button>`}</div></div>`;
 }
@@ -1232,11 +1247,16 @@ const TEMPLATES = [
   { id: "alisveris", i: "noteplus", n: "Alışveriş listesi", d: "Kutulu liste", title: "Alışveriş listesi", html: () => cl(["Ekmek", "Süt", "Meyve", "Sebze"]) },
   { id: "ders", i: "notes", n: "Ders notu", d: "Konu, ana fikirler, sorular", title: "Ders notu", html: () => `<p>Tarih: ${todayTxt()}</p><h2>Konu</h2><p> </p><h2>Ana fikirler</h2><ul><li> </li></ul><h2>Örnekler</h2><p> </p><h2>Sorular</h2><ul><li> </li></ul>` }
 ];
+let UT = (() => { try { const d = JSON.parse(store.get("dnote-utpl", "[]")); return Array.isArray(d) ? d : []; } catch (e) { return []; } })();
+const utSave = () => { store.set("dnote-utpl", JSON.stringify(UT)); if (uid) setDoc(doc(db, "users", uid, "meta", "templates"), { items: UT }).catch(() => { }); };
 function renderTemplates() {
   $("top-templates").innerHTML = subTop("Şablonlar");
-  $("body-templates").innerHTML = `<div class="tplgrid">${TEMPLATES.map(t => `<button class="tpl" data-act="tplUse" data-v="${t.id}">${ic(t.i)}<b>${t.n}</b><span>${t.d}</span></button>`).join("")}</div>`;
+  const mine = UT.map(t => `<div class="tpl" style="position:relative"><button data-act="tplUse" data-v="${t.id}" style="all:unset;display:block;cursor:pointer;width:100%">${ic("template")}<b>${esc(t.n)}</b><span>Kendi şablonum</span></button><button class="tbtn sm" data-act="tplDel" data-v="${t.id}" style="position:absolute;top:4px;right:4px" title="Sil">${ic("x")}</button></div>`).join("");
+  $("body-templates").innerHTML = `<div class="tplgrid">${TEMPLATES.map(t => `<button class="tpl" data-act="tplUse" data-v="${t.id}">${ic(t.i)}<b>${t.n}</b><span>${t.d}</span></button>`).join("")}${mine}</div>${UT.length ? "" : `<div class="sh-p" style="margin:14px 4px">İpucu: Bir notu açıp Not eylemleri → "Şablon olarak kaydet" ile kendi şablonunu ekleyebilirsin.</div>`}`;
 }
 function useTemplate(id) {
+  const u = UT.find(x => x.id === id);
+  if (u) return createNote({ title: u.title || "", content: u.html, plain: htmlToText(u.html) });
   const t = TEMPLATES.find(x => x.id === id); if (!t) return;
   const html = typeof t.html === "function" ? t.html() : t.html;
   createNote({ title: t.title, content: html, plain: htmlToText(html) });
@@ -1318,7 +1338,7 @@ function renderSettings() {
   const nperm = "Notification" in window ? Notification.permission : "yok";
   $("body-settings").innerHTML =
     `<div class="setg">Hesap</div><div class="srow" style="cursor:default"><span class="av" style="width:42px;height:42px">${avatarInner()}</span><div class="st">${esc((user && user.displayName) || "")}<small>${esc((user && user.email) || "")}</small></div></div>
-     <div class="setg">Tema</div>${seg("theme", [["light", "Açık"], ["dark", "Koyu"], ["sepia", "Sepya"], ["system", "Sistem"]])}
+     <div class="setg">Tema</div>${seg("theme", [["light", "Açık"], ["dark", "Koyu"], ["sepia", "Sepya"], ["system", "Sistem"]])}${seg("theme", [["midnight", "Gece Mavisi"], ["forest", "Orman"], ["lavender", "Lavanta"], ["mint", "Nane"]])}
      <div class="setg">Not yazısı · ${isDesk() ? "Bilgisayar" : "Telefon"}</div>
      <div class="setprev"><div class="pt">Not başlığı örneği</div><div class="pb">Hızlı kahverengi tilki tembel köpeğin üstünden atladı. Bu metin not içindeki yazının görünümünü gösterir.</div></div>
      <div class="setl">Başlık yazı tipi</div>${fontBtn("tfont", "Not yazısıyla aynı")}
@@ -1370,7 +1390,7 @@ function renderSettings() {
      <div class="srow" data-act="exportAll">${ic("download")}<div class="st">Yedekle / geri yükle<small>${+store.get("dnote-lastexport", 0) ? "Son yedek: " + fmtDate(+store.get("dnote-lastexport", 0)) : "Tüm notlar ve ek dosyalar tek dosyada"}</small></div></div>
      <div class="srow" data-act="optImgs">${ic("image")}<div class="st">Resimleri küçült<small>Notlardaki büyük gömülü resimleri hafifletir, uygulamayı hızlandırır</small></div></div>
      <div class="srow" data-act="importAny">${ic("upload")}<div class="st">İçe aktar<small>D-Note yedeği (.json) veya Evernote (.enex)</small></div></div>
-     <div class="setg">Hakkında</div><div class="srow" style="cursor:default"><div class="st">D-Note<small>Sürüm 39 · Bulut senkron · çevrimdışı çalışır · Firebase</small></div></div>
+     <div class="setg">Hakkında</div><div class="srow" style="cursor:default"><div class="st">D-Note<small>Sürüm 41 · Bulut senkron · çevrimdışı çalışır · Firebase</small></div></div>
      <div class="srow" data-act="logout" style="color:var(--red)">${ic("logout")}<div class="st">Oturumu kapat</div></div>`;
 }
 
@@ -2237,10 +2257,10 @@ async function verSheet() {
 function backupNudge() {
   try {
     if (!notes.length || notes.length < 3) return; const last = Math.max(+store.get("dnote-lastexport", 0), +store.get("dnote-lastbackup", 0)), snooze = +store.get("dnote-nudge", 0), day = 864e5;
-    if (last && Date.now() - last < 14 * day) return; if (snooze && Date.now() - snooze < 3 * day) return;
+    if (last && Date.now() - last < 7 * day) return; if (snooze && Date.now() - snooze < 2 * day) return;
     const msg = last ? `Son yedeğiniz <b>${Math.floor((Date.now() - last) / day)} gün</b> önce alındı.` : `Henüz <b>yedek almadınız</b>.`;
-    const b = showBar("bk", `<span>${msg} Notlarınızı indirip saklamanızı öneririz.</span><button data-bar="later">Sonra</button><button class="pri" data-bar="go">Yedekle</button>`);
-    b.onclick = e => { const x = e.target.closest("[data-bar]"); if (!x) return; hideBar("bk"); if (x.dataset.bar === "later") store.set("dnote-nudge", String(Date.now())); else exportAll(); };
+    const b = showBar("bk", `<span>${msg} Notlarınızı indirip saklamanızı öneririz.</span><button data-bar="later">Sonra</button>${driveUrl ? "" : `<button data-bar="drive">Otomatik yedek kur</button>`}<button class="pri" data-bar="go">Yedekle</button>`);
+    b.onclick = e => { const x = e.target.closest("[data-bar]"); if (!x) return; hideBar("bk"); if (x.dataset.bar === "later") store.set("dnote-nudge", String(Date.now())); else if (x.dataset.bar === "drive") driveSheet(); else exportAll(); };
   } catch (e) { }
 }
 
@@ -2475,7 +2495,7 @@ function actionsSheet() {
   const row = (k, i, t, o = {}) => `<button class="arow ${o.red ? "red" : ""} ${o.off ? "off" : ""}" data-na="${k}">${ic(i)}<span class="st">${t}</span>${o.badge ? `<span class="badge">${o.badge}</span>` : ""}${o.chev ? ic("chev") : ""}${o.sw !== undefined ? `<span class="swt ${o.sw ? "on" : ""}"></span>` : ""}</button>`;
   openSheet(`<div class="sh-h"><button class="tbtn" data-act="closeSheet">${ic("x")}</button><h3 style="margin-left:6px">Not eylemleri</h3></div>
     <div class="atiles"><button class="atile" data-na="find">${ic("search")}Bul</button><button class="atile" data-na="share">${ic("share")}Paylaş</button><button class="atile" data-na="move">${ic("move")}Taşı</button></div>
-    ${row("copylink", "link", "Bağlantıyı Kopyala")}${row("dup", "copy", "Notu çoğalt")}${row("suggest", "sparkle", "Başlık öner", { badge: "Yeni" })}
+    ${row("copylink", "link", "Bağlantıyı Kopyala")}${row("dup", "copy", "Notu çoğalt")}${row("suggest", "sparkle", "Başlık öner")}${row("savetpl", "template", "Şablon olarak kaydet")}
     <div class="asep"></div>
     ${row("tag", "tagplus", "Etiket ekle", { chev: 1 })}${row("remind", "bellplus", n.reminder ? "Hatırlatıcı: " + fmtDT(n.reminder) : "Hatırlatıcı ekle", { chev: 1 })}
     <div class="asep"></div>
@@ -2496,6 +2516,7 @@ function noteAction(k) {
     case "move": return moveSheet();
     case "copylink": closeAll(); return copy(location.origin + location.pathname.replace(/index\.html$/, "") + "?n=" + n.id, "Bağlantı kopyalandı (yalnızca hesabınızla açılır).");
     case "dup": { closeAll(); flushSave(); const c = { ...n }; delete c.id; createNote({ ...c, title: (n.title || "Başlıksız") + " (kopya)", createdAt: Date.now(), updatedAt: Date.now(), shareId: null, reminder: null, reminded: false }); return toast("Not çoğaltıldı."); }
+    case "savetpl": { closeAll(); flushSave(); const html = cleanHTML(); if (html.length > 150000) return toast("Bu not şablon olmak için çok büyük (resimler?)."); const nm = (prompt("Şablon adı:", n.title || "Şablonum") || "").trim(); if (!nm) return; if (UT.length >= 30) return toast("En fazla 30 şablon."); UT.push({ id: "u" + randId().slice(0, 8), n: nm.slice(0, 40), title: n.title || "", html }); utSave(); return toast("Şablon kaydedildi: Şablonlar sayfasında."); }
     case "suggest": { closeAll(); const t = suggestTitle(); if (!t) return toast("Önerilecek yeterli metin yok."); $("eTitle").value = t; autoGrow(); scheduleSave(); return toast("Başlık eklendi: " + t); }
     case "tag": return tagSheet();
     case "remind": return remindSheet();
@@ -2541,8 +2562,14 @@ function moveSheet() {
 }
 function tagSheet() {
   const n = getNote(curId); const all = Object.keys(tagCounts()).sort((a, b) => a.localeCompare(b, "tr"));
-  const draw = () => { const cur = (getNote(curId).tags || []); $("tgChips").innerHTML = [...new Set([...all, ...cur])].map(t => `<span class="chip ${cur.includes(t) ? "on" : ""}" data-t="${esc(t)}">${esc(t)}</span>`).join("") || `<div class="sh-p">Henüz etiket yok. Yukarıya yazıp ekleyin.</div>`; };
-  openSheet(`${shHead("Etiketler")}<div style="display:flex;gap:8px"><input type="text" id="tgIn" placeholder="Yeni etiket yazın" autocomplete="off"><button class="btn" id="tgAdd">Ekle</button></div><div class="chips" id="tgChips"></div><div class="brow"><button class="btn sec" data-act="closeSheet">Tamam</button></div>`, { mount: () => draw() });
+  const SW = new Set("ve ile için ama fakat çünkü gibi daha çok bir bu şu o de da ki mi mı mu mü ne ya veya ise kadar sonra önce bazı her hiç yani şey olarak olan oldu olur olmak yapmak yapılacak yapıp bunu bunun buna burada şunu ancak ayrıca bile hem hep zaten hala hâlâ gelen gelsin etmek eden ediyor ediyorum istiyorum istemiyorum olsun olması üzerinden üzerine içinde içine arasında göre kendi tüm bütün diğer başka şimdi bugün yarın dün".split(" "));
+  const sug = () => { const nn = getNote(curId), cur = (nn.tags || []).map(t => t.toLowerCase()), txt = ((nn.title || "") + " " + (nn.plain || "")).toLocaleLowerCase("tr"), out = [];
+    all.forEach(t => { const l = t.toLocaleLowerCase("tr"); if (!cur.includes(l) && l.length > 2 && txt.includes(l)) out.push(t); });
+    const cnt = {}; (txt.match(/[a-zçğıöşü0-9]{5,}/g) || []).forEach(w => { if (!SW.has(w)) cnt[w] = (cnt[w] || 0) + 1; });
+    Object.entries(cnt).filter(([, c]) => c >= 3).sort((a, b) => b[1] - a[1]).slice(0, 4).forEach(([w]) => { const T = w[0].toLocaleUpperCase("tr") + w.slice(1); if (!cur.includes(w) && !out.some(o => o.toLocaleLowerCase("tr") === w)) out.push(T); });
+    return out.slice(0, 6); };
+  const draw = () => { const cur = (getNote(curId).tags || []); const sg = sug(); if ($("tgSug")) $("tgSug").innerHTML = sg.length ? `<div class="sh-p" style="margin:10px 0 4px">Önerilen etiketler</div><div class="chips">${sg.map(t => `<span class="chip" data-t="${esc(t)}">+ ${esc(t)}</span>`).join("")}</div>` : ""; $("tgChips").innerHTML = [...new Set([...all, ...cur])].map(t => `<span class="chip ${cur.includes(t) ? "on" : ""}" data-t="${esc(t)}">${esc(t)}</span>`).join("") || `<div class="sh-p">Henüz etiket yok. Yukarıya yazıp ekleyin.</div>`; };
+  openSheet(`${shHead("Etiketler")}<div style="display:flex;gap:8px"><input type="text" id="tgIn" placeholder="Yeni etiket yazın" autocomplete="off"><button class="btn" id="tgAdd">Ekle</button></div><div class="chips" id="tgChips"></div><div id="tgSug"></div><div class="brow"><button class="btn sec" data-act="closeSheet">Tamam</button></div>`, { mount: () => draw() });
   const add = () => { const v = $("tgIn").value.trim().replace(/^#/, ""); if (!v) return; const cur = getNote(curId).tags || []; if (!cur.some(t => t.toLowerCase() === v.toLowerCase())) { all.push(v); setTags(curId, [...cur, v]); } $("tgIn").value = ""; draw(); };
   $("sheet").onclick = e => { if (e.target.closest("[data-act=closeSheet]")) return closeAll(); if (e.target.closest("#tgAdd")) return add(); const c = e.target.closest("[data-t]"); if (!c) return; const t = c.dataset.t, cur = getNote(curId).tags || []; setTags(curId, cur.includes(t) ? cur.filter(x => x !== t) : [...cur, t]); draw(); };
   $("tgIn").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === ",") { e.preventDefault(); add(); } });
@@ -2971,6 +2998,7 @@ const ACT = {
     { i: "trash", t: "Etiketi sil", red: 1, f: () => { if (confirm(`"${t}" etiketi tüm notlardan kaldırılsın mı?`)) notes.filter(n => (n.tags || []).includes(t)).forEach(n => setTags(n.id, n.tags.filter(x => x !== t))); } }], { anchor: el, right: true }); },
   scOffNb: el => updateDoc(nbRef(el.dataset.v), { shortcut: false }), scOffNote: el => patchNote(el.dataset.v, { shortcut: false }),
   tplUse: el => useTemplate(el.dataset.v),
+  tplDel: el => { const t = UT.find(x => x.id === el.dataset.v); if (t && confirm(`"${t.n}" şablonu silinsin mi?`)) { UT = UT.filter(x => x.id !== t.id); utSave(); renderTemplates(); } },
   taskAdd: () => { const due = taskDue; addTask($("taskIn").value, due); $("taskIn").value = ""; taskDue = null; $("taskDueTxt").hidden = true; if (due) askNotif(); },
   taskDue: () => { openSheet(`${shHead("Son tarih")}<input type="datetime-local" id="tdIn" value="${toLocalInput(taskDue || Date.now() + 3600e3)}"><div class="brow"><button class="btn" id="tdOk">Tamam</button><button class="btn sec" id="tdNo">Kaldır</button></div>`);
     $("sheet").onclick = e => { if (e.target.closest("[data-act=closeSheet]")) return closeAll(); if (e.target.closest("#tdOk")) { taskDue = new Date($("tdIn").value).getTime() || null; askNotif(); } else if (e.target.closest("#tdNo")) taskDue = null; else return; $("taskDueTxt").hidden = !taskDue; $("taskDueTxt").textContent = taskDue ? "Son tarih: " + fmtDT(taskDue) : ""; closeAll(); }; },
