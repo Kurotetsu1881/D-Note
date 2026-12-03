@@ -128,3 +128,6 @@ Sekmedeki küçük simge hâlâ eskiyse sekmeyi kapatıp açın.
 - Liste aramasında başlıkta da eşleşen kelime vurgulanır.
 - Etiket penceresinde "Önerilen etiketler" (mevcut etiketler + not içinde sık geçen kelimeler).
 - "Şablon olarak kaydet" (Not eylemleri) ve Şablonlar sayfasında kendi şablonların (hesaba senkron).
+
+## v42
+- Not içi arama artık yazarken değil Enter ile (veya ok düğmeleriyle) arıyor.

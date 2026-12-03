@@ -1390,7 +1390,7 @@ function renderSettings() {
      <div class="srow" data-act="exportAll">${ic("download")}<div class="st">Yedekle / geri yükle<small>${+store.get("dnote-lastexport", 0) ? "Son yedek: " + fmtDate(+store.get("dnote-lastexport", 0)) : "Tüm notlar ve ek dosyalar tek dosyada"}</small></div></div>
      <div class="srow" data-act="optImgs">${ic("image")}<div class="st">Resimleri küçült<small>Notlardaki büyük gömülü resimleri hafifletir, uygulamayı hızlandırır</small></div></div>
      <div class="srow" data-act="importAny">${ic("upload")}<div class="st">İçe aktar<small>D-Note yedeği (.json) veya Evernote (.enex)</small></div></div>
-     <div class="setg">Hakkında</div><div class="srow" style="cursor:default"><div class="st">D-Note<small>Sürüm 41 · Bulut senkron · çevrimdışı çalışır · Firebase</small></div></div>
+     <div class="setg">Hakkında</div><div class="srow" style="cursor:default"><div class="st">D-Note<small>Sürüm 42 · Bulut senkron · çevrimdışı çalışır · Firebase</small></div></div>
      <div class="srow" data-act="logout" style="color:var(--red)">${ic("logout")}<div class="st">Oturumu kapat</div></div>`;
 }
 
@@ -2486,7 +2486,7 @@ function findRun(dir = 1, fresh) {
   quill.setSelection(at, q.length, "silent"); $("findCnt").textContent = `${find.i + 1}/${find.m.length}`;
   const b = quill.getBounds(at, q.length), sc = $("eScroll"); sc.scrollTop = Math.max(0, b.top + $("editor").offsetTop - 140);
 }
-$("findIn").addEventListener("input", () => findRun(1, true));
+$("findIn").addEventListener("input", () => { find = { i: -1, m: [] }; $("findCnt").textContent = ""; });   // yazarken aranmaz (imleç nota kayıyordu); Enter ile aranır
 $("findIn").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); findRun(e.shiftKey ? -1 : 1); } });
 
 /* ================= Not eylemleri ================= */
