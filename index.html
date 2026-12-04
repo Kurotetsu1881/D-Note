@@ -343,6 +343,7 @@ body[data-editor=open] #editorView{display:flex}
 #findBar input{flex:1;border:0;outline:0;background:none;height:36px;min-width:0;font-size:13px}
 #findCnt{font-size:11px;color:var(--muted);padding:0 4px}
 #editor.ql-container.ql-snow,#editor.ql-container{border:0;font-family:var(--efont);font-size:var(--esize);height:auto}
+#editor .ql-editor strong,#editor .ql-editor b{font-weight:max(700,calc(var(--eweight,400) + 300))}
 #editor .ql-editor{padding:0 0 140px;min-height:42vh;line-height:var(--elh,1.6);font-weight:var(--eweight,400);overflow:visible;font-family:var(--efont);font-size:var(--esize);color:var(--text)}
 #editor .ql-editor ol,#editor .ql-editor ul{padding-left:0}
 #editor .ql-editor.ql-blank::before{left:0;font-style:normal;color:var(--muted);opacity:.65}
@@ -1391,7 +1392,7 @@ function renderSettings() {
      <div class="srow" data-act="exportAll">${ic("download")}<div class="st">Yedekle / geri yükle<small>${+store.get("dnote-lastexport", 0) ? "Son yedek: " + fmtDate(+store.get("dnote-lastexport", 0)) : "Tüm notlar ve ek dosyalar tek dosyada"}</small></div></div>
      <div class="srow" data-act="optImgs">${ic("image")}<div class="st">Resimleri küçült<small>Notlardaki büyük gömülü resimleri hafifletir, uygulamayı hızlandırır</small></div></div>
      <div class="srow" data-act="importAny">${ic("upload")}<div class="st">İçe aktar<small>D-Note yedeği (.json) veya Evernote (.enex)</small></div></div>
-     <div class="setg">Hakkında</div><div class="srow" style="cursor:default"><div class="st">D-Note<small>Sürüm 43 · Bulut senkron · çevrimdışı çalışır · Firebase</small></div></div>
+     <div class="setg">Hakkında</div><div class="srow" style="cursor:default"><div class="st">D-Note<small>Sürüm 44 · Bulut senkron · çevrimdışı çalışır · Firebase</small></div></div>
      <div class="srow" data-act="logout" style="color:var(--red)">${ic("logout")}<div class="st">Oturumu kapat</div></div>`;
 }
 

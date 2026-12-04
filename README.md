@@ -134,3 +134,6 @@ Sekmedeki küçük simge hâlâ eskiyse sekmeyi kapatıp açın.
 
 ## v43
 - Not içi arama: Enter bulunan yazıyı silmiyor (odak arama kutusunda kalır, eşleşmeler vurgu ile gösterilir); vurgu kaymaları (resim/tablo ve Türkçe harf kaynaklı) düzeltildi.
+
+## v44
+- Kalın yazı: İçerik kalınlığı "İnce" iken kalın (B) normal görünüyordu; kalın artık her ayarda belirgin.
