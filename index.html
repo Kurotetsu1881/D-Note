@@ -353,6 +353,7 @@ body[data-editor=open] #editorView{display:flex}
 #editor .ql-editor code{background:var(--tile);border-radius:4px;padding:1px 5px;font-size:.92em}
 .ql-editor .dn-media[data-img="1"]{margin:8px 0;min-height:40px}.ql-editor .dn-media img{display:block;max-width:100%;height:auto;border-radius:8px}
 .ql-editor .dn-media[data-img="0"],.ql-editor .dn-att{display:inline-block;max-width:100%;margin:6px 0;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--tile);font-size:13px;cursor:pointer;word-break:break-all}
+::highlight(find){background:#ffe58a;color:#000}::highlight(findcur){background:#ff9f43;color:#000}
 #editor .ql-editor hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 #editor .ql-editor h1{font-size:1.7em}#editor .ql-editor h2{font-size:1.4em}#editor .ql-editor h3{font-size:1.18em}
 #editor .ql-editor ul[data-checked]>li::before{font-size:1.15em;display:inline-block;text-decoration:none}
@@ -1390,7 +1391,7 @@ function renderSettings() {
      <div class="srow" data-act="exportAll">${ic("download")}<div class="st">Yedekle / geri yükle<small>${+store.get("dnote-lastexport", 0) ? "Son yedek: " + fmtDate(+store.get("dnote-lastexport", 0)) : "Tüm notlar ve ek dosyalar tek dosyada"}</small></div></div>
      <div class="srow" data-act="optImgs">${ic("image")}<div class="st">Resimleri küçült<small>Notlardaki büyük gömülü resimleri hafifletir, uygulamayı hızlandırır</small></div></div>
      <div class="srow" data-act="importAny">${ic("upload")}<div class="st">İçe aktar<small>D-Note yedeği (.json) veya Evernote (.enex)</small></div></div>
-     <div class="setg">Hakkında</div><div class="srow" style="cursor:default"><div class="st">D-Note<small>Sürüm 42 · Bulut senkron · çevrimdışı çalışır · Firebase</small></div></div>
+     <div class="setg">Hakkında</div><div class="srow" style="cursor:default"><div class="st">D-Note<small>Sürüm 43 · Bulut senkron · çevrimdışı çalışır · Firebase</small></div></div>
      <div class="srow" data-act="logout" style="color:var(--red)">${ic("logout")}<div class="st">Oturumu kapat</div></div>`;
 }
 
@@ -2476,17 +2477,30 @@ function startDictation() {
 }
 
 /* ---------- Bul ---------- */
-let find = { i: -1, m: [] };
-function closeFind() { $("findBar").hidden = true; find = { i: -1, m: [] }; $("findCnt").textContent = ""; }
+let find = { i: -1, m: [], len: 0 };
+const fold = c => { if (c === "İ" || c === "I" || c === "ı") return "i"; const l = c.toLowerCase(); return l.length === 1 ? l : c; };
+const foldS = t => Array.from(t, c => c.length === 1 ? fold(c) : c).join("");   // uzunluğu değişmez: indeksler Quill ile hizalı kalır
+function editorText() { let t = ""; quill.getContents().ops.forEach(o => { t += typeof o.insert === "string" ? o.insert : "\uFFFC"; }); return t; }   // görsel/tablo gibi gömülü öğeler 1 karakter yer kaplar
+function findPaint() {
+  try {
+    if (!window.CSS || !CSS.highlights || typeof Highlight === "undefined") return false;
+    const all = new Highlight(), cur = new Highlight(), L = find.len;
+    find.m.slice(0, 600).forEach((at, k) => { try { const a = quill.getLeaf(at), b = quill.getLeaf(at + L - 1); if (!a[0] || !b[0] || !a[0].domNode || a[0].domNode.nodeType !== 3 || b[0].domNode.nodeType !== 3) return;
+      const r = document.createRange(); r.setStart(a[0].domNode, a[1]); r.setEnd(b[0].domNode, b[1] + 1); (k === find.i ? cur : all).add(r); } catch (e) { } });
+    CSS.highlights.set("find", all); CSS.highlights.set("findcur", cur); return true;
+  } catch (e) { return false; }
+}
+function closeFind() { $("findBar").hidden = true; find = { i: -1, m: [], len: 0 }; $("findCnt").textContent = ""; try { CSS.highlights && (CSS.highlights.delete("find"), CSS.highlights.delete("findcur")); } catch (e) { } }
 function findRun(dir = 1, fresh) {
-  const q = $("findIn").value.toLowerCase(); if (!q) { $("findCnt").textContent = ""; return; }
-  const t = quill.getText().toLowerCase(); if (fresh || !find.m.length) { find.m = []; let i = -1; while ((i = t.indexOf(q, i + 1)) >= 0) find.m.push(i); find.i = -1; }
-  if (!find.m.length) { $("findCnt").textContent = "0/0"; return; }
+  const raw = $("findIn").value, q = foldS(raw); if (!q) { $("findCnt").textContent = ""; return; }
+  if (fresh || !find.m.length) { const t = foldS(editorText()); find.m = []; find.len = q.length; let i = -1; while ((i = t.indexOf(q, i + 1)) >= 0) find.m.push(i); find.i = -1; }
+  if (!find.m.length) { $("findCnt").textContent = "0/0"; try { CSS.highlights && (CSS.highlights.delete("find"), CSS.highlights.delete("findcur")); } catch (e) { } return; }
   find.i = (find.i + dir + find.m.length) % find.m.length; const at = find.m[find.i];
-  quill.setSelection(at, q.length, "silent"); $("findCnt").textContent = `${find.i + 1}/${find.m.length}`;
+  $("findCnt").textContent = `${find.i + 1}/${find.m.length}`;
+  if (!findPaint()) { quill.setSelection(at, q.length, "silent"); $("findIn").focus({ preventScroll: true }); }   // eski tarayıcı: seçimle işaretle ama odak arama kutusunda kalsın
   const b = quill.getBounds(at, q.length), sc = $("eScroll"); sc.scrollTop = Math.max(0, b.top + $("editor").offsetTop - 140);
 }
-$("findIn").addEventListener("input", () => { find = { i: -1, m: [] }; $("findCnt").textContent = ""; });   // yazarken aranmaz (imleç nota kayıyordu); Enter ile aranır
+$("findIn").addEventListener("input", () => { find = { i: -1, m: [], len: 0 }; try { CSS.highlights && (CSS.highlights.delete("find"), CSS.highlights.delete("findcur")); } catch (e) { } $("findCnt").textContent = ""; });   // yazarken aranmaz (imleç nota kayıyordu); Enter ile aranır
 $("findIn").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); findRun(e.shiftKey ? -1 : 1); } });
 
 /* ================= Not eylemleri ================= */

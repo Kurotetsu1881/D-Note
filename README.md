@@ -131,3 +131,6 @@ Sekmedeki küçük simge hâlâ eskiyse sekmeyi kapatıp açın.
 
 ## v42
 - Not içi arama artık yazarken değil Enter ile (veya ok düğmeleriyle) arıyor.
+
+## v43
+- Not içi arama: Enter bulunan yazıyı silmiyor (odak arama kutusunda kalır, eşleşmeler vurgu ile gösterilir); vurgu kaymaları (resim/tablo ve Türkçe harf kaynaklı) düzeltildi.
