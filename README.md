@@ -141,3 +141,10 @@ Sekmedeki küçük simge hâlâ eskiyse sekmeyi kapatıp açın.
 ## v45
 - Ayarlar gruplandı: Görünüm, Not yazısı ve sayfa, Ana sayfa ve listeler, Kullanım, Güvenlik, Yedekleme ve veri, Uygulama ve bildirimler (ana menüden alt sayfalara).
 - Hız: uzun listelerde ekran dışındaki satırlar çizilmiyor (content-visibility), küçük resimler gecikmeli yükleniyor.
+
+## v46
+- Tüm yazı boyutu ayarları 8–30 px aralığında (kayıtlı eski değerler de bu aralığa çekilir).
+- "Şablon olarak kaydet" her zaman notun kayıtlı içeriğini kullanır.
+
+## v47
+- Tanı kaydındaki "Cannot set properties of null (textContent)" hatasına karşı sesli not kaydı, Drive ve şifre pencereleri korundu (pencere kapanınca yazılan metin hata vermez).

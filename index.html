@@ -743,9 +743,10 @@ function loadTypo() {
   Object.assign(S, { font: strS("font", "Inter"), tfont: strS("tfont", ""), esize: numS("esize", legacySize || 14), tsize: numS("tsize", 24), eweight: strS("eweight", "400"), tweight: strS("tweight", "700"),
     elh: strS("elh", "1.6"), pagew: strS("pagew", isDesk() ? "100000" : "900"), padx: strS("padx", isDesk() ? "34" : "22"), hfont: strS("hfont", ""), htfont: strS("htfont", ""), hsfont: strS("hsfont", ""),
     hsize: numS("hsize", hdef("hsize")), hnb: numS("hnb", hdef("hnb")), hsnip: numS("hsnip", hdef("hsnip")), hthumb: numS("hthumb", hdef("hthumb")) });
+  ["esize", "tsize", "hsize", "hnb", "hsnip"].forEach(k => { S[k] = Math.max(8, Math.min(30, S[k])); });   // yazı boyutları 8–30 px
 }
 loadTypo();
-const RANGES = { esize: [10, 32], tsize: [14, 48], hsize: [10, 28], hnb: [10, 28], hsnip: [9, 24], hthumb: [24, 96] };
+const RANGES = { esize: [8, 30], tsize: [8, 30], hsize: [8, 30], hnb: [8, 30], hsnip: [8, 30], hthumb: [24, 96] };
 function applySettings() {
   [S.font, S.tfont, S.hfont, S.htfont, S.hsfont].forEach(loadFont);
   const dark = S.theme === "dark" || (S.theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
@@ -1157,8 +1158,8 @@ function askPassword(cb, title = "Şifreyi girin") {
   fpFails = 0;
   openSheet(`${shHead(title)}<div class="sh-p" id="apFpMsg" hidden>Parmak izinizi doğrulayın.</div><input type="password" id="apIn" placeholder="Şifre" autocomplete="current-password"><div class="sh-p" id="apErr" style="color:var(--red);min-height:16px"></div><div class="brow"><button class="btn sec" id="apFp" hidden>Parmak izi</button><button class="btn" id="apOk">Aç</button></div>`, { mount: () => { lay(); if (fpOnly()) setTimeout(tryFp, 250); else setTimeout(() => $("apIn") && $("apIn").focus(), 80); } });
   function lay() { const fo = fpOnly(); $("apIn").hidden = fo; $("apOk").hidden = fo; $("apFp").hidden = !fpOn(); $("apFpMsg").hidden = !fo; }
-  async function go1() { const r = await tryPw($("apIn").value); if (r.ok) { closeAll(); cb(); } else { $("apErr").textContent = r.msg; $("apIn").value = ""; } }
-  async function tryFp() { if (!$("apFp")) return; const ok = await fpAuth(); if (ok) { closeAll(); cb(); } else { lay(); if (!$("apErr")) return; $("apErr").textContent = fpFails >= 3 ? "Parmak izi 3 kez doğrulanamadı. Şifrenizi girin." : `Doğrulanamadı (${fpFails}/3). Tekrar deneyin.`; if (fpFails >= 3) setTimeout(() => $("apIn") && $("apIn").focus(), 80); } }
+  async function go1() { const r = await tryPw($("apIn").value); if (r.ok) { closeAll(); cb(); } else { ($("apErr") || {}).textContent = r.msg; $("apIn").value = ""; } }
+  async function tryFp() { if (!$("apFp")) return; const ok = await fpAuth(); if (ok) { closeAll(); cb(); } else { lay(); if (!$("apErr")) return; ($("apErr") || {}).textContent = fpFails >= 3 ? "Parmak izi 3 kez doğrulanamadı. Şifrenizi girin." : `Doğrulanamadı (${fpFails}/3). Tekrar deneyin.`; if (fpFails >= 3) setTimeout(() => $("apIn") && $("apIn").focus(), 80); } }
   $("sheet").onclick = e => { if (e.target.closest("[data-act=closeSheet]")) return closeAll(); if (e.target.closest("#apOk")) go1(); if (e.target.closest("#apFp")) tryFp(); };
   $("apIn").addEventListener("keydown", e => { if (e.key === "Enter") go1(); });
 }
@@ -1171,7 +1172,7 @@ function pwSheet(after) {
     <input type="password" id="pwNew2" placeholder="Yeni şifre (tekrar)" autocomplete="new-password">
     <div class="sh-p" id="pwErr" style="color:var(--red);min-height:16px"></div>
     <div class="brow">${has ? `<button class="btn sec" id="pwRm" style="color:var(--red)">Şifreyi kaldır</button>` : ""}<button class="btn" id="pwOk">Kaydet</button></div>`);
-  const err = m => { $("pwErr").textContent = m; };
+  const err = m => { ($("pwErr") || {}).textContent = m; };
   const needOld = async () => { if (!has) return true; const r = await tryPw($("pwOld").value); if (!r.ok) err(r.msg); return r.ok; };
   $("sheet").onclick = async e => {
     if (e.target.closest("[data-act=closeSheet]")) return closeAll();
@@ -1412,7 +1413,7 @@ function renderSettings() {
      ${mrow("guvenlik", "lock", "Güvenlik", sec.hash ? (sec.appLock ? "Şifre açık · uygulama girişinde isteniyor" : "Şifre belirlendi") : "Şifre belirlenmedi")}
      ${mrow("veri", "download", "Yedekleme ve veri", +store.get("dnote-lastexport", 0) ? "Son yedek: " + fmtDate(+store.get("dnote-lastexport", 0)) : "Yedekle, geri yükle, içe aktar, Drive")}
      ${mrow("uygulama", "info", "Uygulama ve bildirimler", "Hatırlatıcılar, yükleme, yardım, tanı kaydı")}
-     <div class="setg">Hakkında</div><div class="srow" style="cursor:default"><div class="st">D-Note<small>Sürüm 45 · Bulut senkron · çevrimdışı çalışır · Firebase</small></div></div>
+     <div class="setg">Hakkında</div><div class="srow" style="cursor:default"><div class="st">D-Note<small>Sürüm 47 · Bulut senkron · çevrimdışı çalışır · Firebase</small></div></div>
      <div class="srow" data-act="logout" style="color:var(--red)">${ic("logout")}<div class="st">Oturumu kapat</div></div>`;
 }
 
@@ -2378,8 +2379,8 @@ function recordAudioSheet() {
       const types = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"], mt = types.find(x => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(x)) || "";
       mr = new MediaRecorder(stream, mt ? { mimeType: mt } : undefined); chunks = []; blob = null;
       mr.ondataavailable = ev => { if (ev.data && ev.data.size) chunks.push(ev.data); };
-      mr.onstop = () => { clearInterval(timer); try { stream.getTracks().forEach(x => x.stop()); } catch (er) { } blob = new Blob(chunks, { type: mr.mimeType || mt || "audio/webm" }); url = URL.createObjectURL(blob); const p = $("rcPrev"); if (p) { p.src = url; p.hidden = false; $("rcAdd").hidden = false; $("rcGo").textContent = "Yeniden kaydet"; } };
-      mr.start(1000); t0 = Date.now(); $("rcGo").textContent = "Durdur"; $("rcAdd").hidden = true; $("rcPrev").hidden = true;
+      mr.onstop = () => { clearInterval(timer); try { stream.getTracks().forEach(x => x.stop()); } catch (er) { } blob = new Blob(chunks, { type: mr.mimeType || mt || "audio/webm" }); url = URL.createObjectURL(blob); const p = $("rcPrev"); if (p) { p.src = url; p.hidden = false; ($("rcAdd") || {}).hidden = false; ($("rcGo") || {}).textContent = "Yeniden kaydet"; } };
+      mr.start(1000); t0 = Date.now(); ($("rcGo") || {}).textContent = "Durdur"; ($("rcAdd") || {}).hidden = true; ($("rcPrev") || {}).hidden = true;
       timer = setInterval(() => { const el = $("rcTime"); if (el) el.textContent = fmtT(Math.floor((Date.now() - t0) / 1000)); }, 300);
     }
     if (e.target.closest("#rcAdd") && blob) {
@@ -2551,7 +2552,7 @@ function noteAction(k) {
     case "move": return moveSheet();
     case "copylink": closeAll(); return copy(location.origin + location.pathname.replace(/index\.html$/, "") + "?n=" + n.id, "Bağlantı kopyalandı (yalnızca hesabınızla açılır).");
     case "dup": { closeAll(); flushSave(); const c = { ...n }; delete c.id; createNote({ ...c, title: (n.title || "Başlıksız") + " (kopya)", createdAt: Date.now(), updatedAt: Date.now(), shareId: null, reminder: null, reminded: false }); return toast("Not çoğaltıldı."); }
-    case "savetpl": { closeAll(); flushSave(); const html = cleanHTML(); if (html.length > 150000) return toast("Bu not şablon olmak için çok büyük (resimler?)."); const nm = (prompt("Şablon adı:", n.title || "Şablonum") || "").trim(); if (!nm) return; if (UT.length >= 30) return toast("En fazla 30 şablon."); UT.push({ id: "u" + randId().slice(0, 8), n: nm.slice(0, 40), title: n.title || "", html }); utSave(); return toast("Şablon kaydedildi: Şablonlar sayfasında."); }
+    case "savetpl": { closeAll(); flushSave(); const html = (getNote(n.id) || n).content || ""; if (n.kind === "visual") return toast("Görsel notlar şablon olamaz."); if (html.length > 150000) return toast("Bu not şablon olmak için çok büyük (resimler?)."); const nm = (prompt("Şablon adı:", n.title || "Şablonum") || "").trim(); if (!nm) return; if (UT.length >= 30) return toast("En fazla 30 şablon."); UT.push({ id: "u" + randId().slice(0, 8), n: nm.slice(0, 40), title: n.title || "", html }); utSave(); return toast("Şablon kaydedildi: Şablonlar sayfasında."); }
     case "suggest": { closeAll(); const t = suggestTitle(); if (!t) return toast("Önerilecek yeterli metin yok."); $("eTitle").value = t; autoGrow(); scheduleSave(); return toast("Başlık eklendi: " + t); }
     case "tag": return tagSheet();
     case "remind": return remindSheet();
@@ -2724,12 +2725,12 @@ function driveSheet() {
     <div class="sh-p" id="drSt" style="margin-top:8px">${driveUrl ? (driveErr ? "Son hata: " + esc(driveErr) : +store.get("dnote-lastbackup", 0) ? "Son yedek: " + fmtDT(+store.get("dnote-lastbackup", 0)) : "Henüz yedek alınmadı.") : "Henüz bağlanmadı."}</div>
     <div class="brow"><button class="btn sec" data-act="closeSheet">Kapat</button><button class="btn" id="drSave">Kaydet ve yedekle</button></div>`);
   $("drSave").onclick = async () => {
-    const v = $("drUrl").value.trim(); if (v && !/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(v)) { $("drSt").textContent = "Bu bir Apps Script Web uygulaması URL'sine benzemiyor (…/exec ile bitmeli)."; return; }
+    const v = $("drUrl").value.trim(); if (v && !/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(v)) { ($("drSt") || {}).textContent = "Bu bir Apps Script Web uygulaması URL'sine benzemiyor (…/exec ile bitmeli)."; return; }
     driveUrl = v; store.set("dnote-driveurl", v); setDoc(doc(db, "users", uid, "meta", "drive"), { url: v }).catch(() => {});
-    if (!v) { $("drSt").textContent = "Bağlantı kaldırıldı."; return; }
-    $("drSt").textContent = "Bağlantı deneniyor…";
-    try { await dCall({ action: "ping" }); $("drSt").textContent = "Bağlandı. Yedekleme başladı…"; dsync.notes = {}; dsync.media = {}; dsave(); await driveTick(true); $("drSt").textContent = driveErr ? "Hata: " + driveErr : "Tamam. Drive'da D-Note klasörüne bakabilirsiniz."; }
-    catch (e) { $("drSt").textContent = "Bağlanılamadı: " + String(e.message || e).slice(0, 120); }
+    if (!v) { ($("drSt") || {}).textContent = "Bağlantı kaldırıldı."; return; }
+    ($("drSt") || {}).textContent = "Bağlantı deneniyor…";
+    try { await dCall({ action: "ping" }); ($("drSt") || {}).textContent = "Bağlandı. Yedekleme başladı…"; dsync.notes = {}; dsync.media = {}; dsave(); await driveTick(true); ($("drSt") || {}).textContent = driveErr ? "Hata: " + driveErr : "Tamam. Drive'da D-Note klasörüne bakabilirsiniz."; }
+    catch (e) { ($("drSt") || {}).textContent = "Bağlanılamadı: " + String(e.message || e).slice(0, 120); }
   };
 }
 const mediaIds = () => { const m = new Map(); notes.forEach(n => { for (const x of String(n.content || "").matchAll(/<div[^>]*data-mid="([^"]+)"[^>]*>/g)) { const t = x[0], g = k => { const r = new RegExp(k + '="([^"]*)"').exec(t); return r ? r[1] : ""; }; m.set(x[1], { name: g("data-name"), mime: g("data-mime") }); } }); return m; };
