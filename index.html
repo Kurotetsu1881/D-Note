@@ -128,7 +128,7 @@ input,textarea,select{font:inherit;color:inherit}
 .padbox textarea::placeholder{color:#6b684f}
 .count{margin:2px -16px 0;padding:11px 16px;border-bottom:1px solid var(--line);font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#5d5d63}
 .lst{margin:0 -16px}
-.nwrap{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.nwrap{position:relative;overflow:hidden;border-bottom:1px solid var(--line);content-visibility:auto;contain-intrinsic-size:auto 78px}
 .nwrap .nrow{position:relative;z-index:1;background:var(--bg);border-bottom:0;touch-action:pan-y;transition:transform .22s ease;will-change:transform;-webkit-user-select:none;user-select:none}
 .nwrap .nrow:active,.nwrap .nrow.cur{background:var(--sel)}
 .nwrap.drag .nrow{transition:none}
@@ -1032,7 +1032,7 @@ function noteRow(n, q = "") {
     : b("c-more", "dots", "Daha fazla", "more") + b("c-dl", "download", "İndir", "dl") + b("c-del", "trash", "Sil", "del");
   return `<div class="nwrap" data-w="${n.trashed ? 104 : 186}"><div class="nact">${acts}</div><div class="nrow ${S.dense ? "dense" : ""} ${n.id === curId ? "cur" : ""}" data-open="${n.id}">
     <div class="nmain"><div class="nt">${n.pinned ? ic("pin") : ""}${lockFlag(n) ? ic("lock") : ""}<span>${hlTxt(n.title || "", q) || "Başlıksız"}</span></div><div class="ns">${lk ? "<i>Kilitli not</i>" : (snippet(n, q) || (n.kind === "visual" ? "<i>Görsel not</i>" : "<i>Boş not</i>"))}</div></div>
-    ${im ? `<img class="nth" src="${im}" alt="">` : ""}
+    ${im ? `<img class="nth" src="${im}" alt="" loading="lazy" decoding="async">` : ""}
     <div class="nm">${n.reminder ? `<span class="chip rem">${ic("bell")}${fmtDT(n.reminder)}</span>` : ""}${(n.tags || []).slice(0, 3).map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div>${n.trashed ? "" : `<button class="tbtn sm nrmore" data-act="noteMenu" data-v="${n.id}">${ic("dots")}</button>`}</div></div>`;
 }
 function listNotes(a = {}) {
@@ -1335,13 +1335,22 @@ function fontPickSheet(k) {
   $("sheet").onclick = e => { if (e.target.closest("[data-act=closeSheet]")) return closeAll(); const b = e.target.closest("[data-fp]"); if (!b) return; const v = b.dataset.fp; S[k] = v; store.set(skey(k), v); closeAll(); applySettings(); schedule(); };
 }
 function renderSettings() {
-  $("top-settings").innerHTML = subTop("Ayarlar");
+  const SETSEC = {
+    gorunum: ["Görünüm", () => `${TEMA}${DENSE}`],
+    yazi: ["Not yazısı ve sayfa", () => `${YAZI1}${YAZI2}`],
+    ana: ["Ana sayfa ve listeler", () => `${ANA}`],
+    kullanim: ["Kullanım", () => `${ART}${ANAX}`],
+    guvenlik: ["Güvenlik", () => `${GUV}`],
+    veri: ["Yedekleme ve veri", () => `${VERI}`],
+    uygulama: ["Uygulama ve bildirimler", () => `${UYG}`],
+  };
   const seg = (key, opts) => { const cur = key === "dense" ? (S.dense ? "1" : "0") : S[key]; return `<div class="seg">${opts.map(([v, l]) => `<button class="${cur === v ? "on" : ""}" data-act="set" data-k="${key}" data-v="${v}">${l}</button>`).join("")}</div>`; };
   const nperm = "Notification" in window ? Notification.permission : "yok";
-  $("body-settings").innerHTML =
-    `<div class="setg">Hesap</div><div class="srow" style="cursor:default"><span class="av" style="width:42px;height:42px">${avatarInner()}</span><div class="st">${esc((user && user.displayName) || "")}<small>${esc((user && user.email) || "")}</small></div></div>
-     <div class="setg">Tema</div>${seg("theme", [["light", "Açık"], ["dark", "Koyu"], ["sepia", "Sepya"], ["system", "Sistem"]])}${seg("theme", [["midnight", "Gece Mavisi"], ["forest", "Orman"], ["lavender", "Lavanta"], ["mint", "Nane"]])}
-     <div class="setg">Not yazısı · ${isDesk() ? "Bilgisayar" : "Telefon"}</div>
+  const sk = route.a && route.a.sec, secd = SETSEC[sk];
+  $("top-settings").innerHTML = subTop(secd ? secd[0] : "Ayarlar");
+  const TEMA = `<div class="setg">Tema</div>${seg("theme", [["light", "Açık"], ["dark", "Koyu"], ["sepia", "Sepya"], ["system", "Sistem"]])}${seg("theme", [["midnight", "Gece Mavisi"], ["forest", "Orman"], ["lavender", "Lavanta"], ["mint", "Nane"]])}`;
+  const DENSE = `<div class="setg">Not listesi</div>${seg("dense", [["0", "Ayrıntılı"], ["1", "Kompakt"]])}`;
+  const YAZI1 = `<div class="setg">Not yazısı · ${isDesk() ? "Bilgisayar" : "Telefon"}</div>
      <div class="setprev"><div class="pt">Not başlığı örneği</div><div class="pb">Hızlı kahverengi tilki tembel köpeğin üstünden atladı. Bu metin not içindeki yazının görünümünü gösterir.</div></div>
      <div class="setl">Başlık yazı tipi</div>${fontBtn("tfont", "Not yazısıyla aynı")}
      <div class="stp"><span>Başlık boyutu</span><span class="sv"><button data-act="stepNum" data-k="tsize" data-d="-1">−</button><b data-lbl="tsize">${S.tsize} px</b><button data-act="stepNum" data-k="tsize" data-d="1">+</button></span></div>
@@ -1350,15 +1359,13 @@ function renderSettings() {
      <div class="setl">Not içeriği yazı tipi</div>${fontBtn("font", "")}
      <div class="stp"><span>İçerik boyutu</span><span class="sv"><button data-act="stepNum" data-k="esize" data-d="-1">−</button><b data-lbl="esize">${S.esize} px</b><button data-act="stepNum" data-k="esize" data-d="1">+</button></span></div>
      <input type="range" class="rng" data-range="esize" min="${RANGES.esize[0]}" max="${RANGES.esize[1]}" step="1" value="${S.esize}">
-     <div class="setl">İçerik kalınlığı</div>${seg("eweight", [["300", "İnce"], ["400", "Normal"], ["500", "Orta"], ["600", "Kalın"]])}
-     <div class="setg">Sayfa yapısı</div>
+     <div class="setl">İçerik kalınlığı</div>${seg("eweight", [["300", "İnce"], ["400", "Normal"], ["500", "Orta"], ["600", "Kalın"]])}`;
+  const YAZI2 = `<div class="setg">Sayfa yapısı</div>
      <div class="setl">Satır aralığı</div>${seg("elh", [["1.3", "Sık"], ["1.6", "Normal"], ["1.9", "Geniş"], ["2.2", "Çok geniş"]])}
      <div class="setl">Kenar boşluğu</div>${seg("padx", [["12", "Dar"], ["22", "Normal"], ["34", "Geniş"]])}
      <div class="setl">Sayfa genişliği (bilgisayar / tablet)</div>${seg("pagew", [["640", "Dar"], ["760", "Orta"], ["900", "Geniş"], ["1100", "Çok geniş"], ["100000", "Tam"]])}
-     <div class="srow" data-act="typoReset">${ic("restore")}<div class="st">Yazı ayarlarını sıfırla<small>Varsayılan boyut, kalınlık ve yazı tiplerine döner</small></div></div>
-     <div class="setg">Artı (+) düğmesine uzun basınca</div>
-     ${Object.entries(FAB_ACTS).map(([k, [l]]) => `<div class="frow" data-act="setFabLong" data-v="${k}"><div class="fn">${l}</div>${S.fabLong === k ? ic("check") : ""}</div>`).join("")}
-     <div class="setg">Ana sayfa ve not listeleri · ${isDesk() ? "Bilgisayar" : "Telefon"}</div>
+     <div class="srow" data-act="typoReset">${ic("restore")}<div class="st">Yazı ayarlarını sıfırla<small>Varsayılan boyut, kalınlık ve yazı tiplerine döner</small></div></div>`;
+  const ANA = `<div class="setg">Ana sayfa ve not listeleri · ${isDesk() ? "Bilgisayar" : "Telefon"}</div>
      <div class="srow" style="cursor:default">${ic("info")}<div class="st"><small style="margin:0">Not başlığı ve içeriği ayarları ana sayfada, not defteri içinde ve Tüm Notlar listesinde geçerlidir. Bu bölümdeki ve yukarıdaki yazı ayarları yalnızca bu ekran türü (${isDesk() ? "bilgisayar / geniş ekran" : "telefon"}) için kaydedilir; diğeri etkilenmez.</small></div></div>
      <div class="setl">Not defteri adı · yazı tipi</div>${fontBtn("hfont", "Varsayılan")}
      <div class="stp"><span>Not defteri adı · boyut</span><span class="sv"><button data-act="stepNum" data-k="hnb" data-d="-1">−</button><b data-lbl="hnb">${S.hnb} px</b><button data-act="stepNum" data-k="hnb" data-d="1">+</button></span></div>
@@ -1371,28 +1378,41 @@ function renderSettings() {
      <input type="range" class="rng" data-range="hsnip" min="${RANGES.hsnip[0]}" max="${RANGES.hsnip[1]}" step="1" value="${S.hsnip}">
      <div class="stp"><span>Not defteri küçük resim boyutu</span><span class="sv"><button data-act="stepNum" data-k="hthumb" data-d="-2">−</button><b data-lbl="hthumb">${S.hthumb} px</b><button data-act="stepNum" data-k="hthumb" data-d="2">+</button></span></div>
      <input type="range" class="rng" data-range="hthumb" min="${RANGES.hthumb[0]}" max="${RANGES.hthumb[1]}" step="1" value="${S.hthumb}">
-     <div class="srow" data-act="homeReset">${ic("restore")}<div class="st">Ana sayfa ayarlarını sıfırla</div></div>
-     <div class="srow" data-act="dictSheet">${ic("mic")}<div class="st">Dikte sözlüğü<small>Sesle yazarken yabancı / teknik kelimeleri düzeltir</small></div></div>
-     <div class="srow" data-act="navEdit">${ic("move")}<div class="st">Alt çubuğu düzenle<small>Simgelerin yerini değiştirin veya başka sayfalarla değiştirin</small></div></div>
-     <div class="setg">Not listesi</div>${seg("dense", [["0", "Ayrıntılı"], ["1", "Kompakt"]])}
-     <div class="setg">Güvenlik</div>
+     <div class="srow" data-act="homeReset">${ic("restore")}<div class="st">Ana sayfa ayarlarını sıfırla</div></div>`;
+  const ART = `<div class="setg">Artı (+) düğmesine uzun basınca</div>
+     ${Object.entries(FAB_ACTS).map(([k, [l]]) => `<div class="frow" data-act="setFabLong" data-v="${k}"><div class="fn">${l}</div>${S.fabLong === k ? ic("check") : ""}</div>`).join("")}`;
+  const ANAX = `<div class="setg">Araçlar</div><div class="srow" data-act="dictSheet">${ic("mic")}<div class="st">Dikte sözlüğü<small>Sesle yazarken yabancı / teknik kelimeleri düzeltir</small></div></div>
+     <div class="srow" data-act="navEdit">${ic("move")}<div class="st">Alt çubuğu düzenle<small>Simgelerin yerini değiştirin veya başka sayfalarla değiştirin</small></div></div>`;
+  const GUV = `<div class="setg">Güvenlik</div>
      <div class="srow" data-act="pwSheet">${ic("lock")}<div class="st">Şifre<small>${sec.hash ? "Belirlendi · değiştirmek veya kaldırmak için dokunun" : "Belirlenmedi · uygulama, defter ve notları kilitlemek için"}</small></div></div>
      <div class="srow" data-act="toggleAppLock">${ic("lock")}<div class="st">Uygulama girişinde şifre iste<small>Açılışta ve 1 dakikadan uzun arka planda kalınca</small></div><span class="swt ${sec.appLock && sec.hash ? "on" : ""}"></span></div>
      <div class="srow" data-act="toggleFp">${ic("lock")}<div class="st">Parmak izi ile aç (bu cihaz)<small>Açıkken yalnızca parmak izi sorulur, 3 hatada şifre istenir · her cihazda ayrı etkinleştirilir; kapatınca şifreyle açılır</small></div><span class="swt ${fpOn() ? "on" : ""}"></span></div>
-     <div class="srow" style="cursor:default">${ic("info")}<div class="st"><small style="margin:0">Bir not defterini veya notu kilitlemek için ⋯ menüsünden "Kilitle"yi seçin. Kilitli içerik listede gizlenir, açmak için şifre sorulur.</small></div></div>
-     <div class="setg">Uygulama</div>
+     <div class="srow" style="cursor:default">${ic("info")}<div class="st"><small style="margin:0">Bir not defterini veya notu kilitlemek için ⋯ menüsünden "Kilitle"yi seçin. Kilitli içerik listede gizlenir, açmak için şifre sorulur.</small></div></div>`;
+  const UYG = `<div class="setg">Uygulama</div>
      <div class="srow" data-act="dbgSheet">${ic("info")}<div class="st">Tanı kaydı<small>Uygulama açılmama / kapanma sorunlarını incelemek için</small></div></div>
      <div class="srow" data-act="whatsNew">${ic("megaphone")}<div class="st">Yeni neler</div></div>
      <div class="srow" data-act="help">${ic("help")}<div class="st">Yardım</div></div>
      ${canInstall() ? `<div class="srow" data-act="install">${ic("download")}<div class="st">Uygulamayı yükle<small>Ana ekrana ekle, tam ekran çalıştır</small></div></div>` : ""}
-     <div class="srow" data-act="notifPerm">${ic("bell")}<div class="st">Hatırlatıcı bildirimleri<small>${nperm === "granted" ? "Açık" : nperm === "denied" ? "Tarayıcıdan engellenmiş" : nperm === "yok" ? "Bu tarayıcı desteklemiyor" : "Kapalı – açmak için dokunun"}</small></div></div>
-     <div class="setg">Veri</div>
+     <div class="srow" data-act="notifPerm">${ic("bell")}<div class="st">Hatırlatıcı bildirimleri<small>${nperm === "granted" ? "Açık" : nperm === "denied" ? "Tarayıcıdan engellenmiş" : nperm === "yok" ? "Bu tarayıcı desteklemiyor" : "Kapalı – açmak için dokunun"}</small></div></div>`;
+  const VERI = `<div class="setg">Veri</div>
      <div class="srow" data-act="driveSheet">${ic("upload")}<div class="st">Google Drive otomatik yedek<small>${driveUrl ? (driveErr ? "Hata: " + esc(driveErr) : +store.get("dnote-lastbackup", 0) ? "Açık · son yedek: " + fmtDT(+store.get("dnote-lastbackup", 0)) : "Açık") : "Kapalı · notlar Drive'a kendiliğinden yedeklenir"}</small></div></div>
      <div class="srow" data-act="graph">${ic("link")}<div class="st">Bağlantı grafiği<small>Notlar arası [[bağlantıları]] harita olarak görün</small></div></div>
      <div class="srow" data-act="exportAll">${ic("download")}<div class="st">Yedekle / geri yükle<small>${+store.get("dnote-lastexport", 0) ? "Son yedek: " + fmtDate(+store.get("dnote-lastexport", 0)) : "Tüm notlar ve ek dosyalar tek dosyada"}</small></div></div>
      <div class="srow" data-act="optImgs">${ic("image")}<div class="st">Resimleri küçült<small>Notlardaki büyük gömülü resimleri hafifletir, uygulamayı hızlandırır</small></div></div>
-     <div class="srow" data-act="importAny">${ic("upload")}<div class="st">İçe aktar<small>D-Note yedeği (.json) veya Evernote (.enex)</small></div></div>
-     <div class="setg">Hakkında</div><div class="srow" style="cursor:default"><div class="st">D-Note<small>Sürüm 44 · Bulut senkron · çevrimdışı çalışır · Firebase</small></div></div>
+     <div class="srow" data-act="importAny">${ic("upload")}<div class="st">İçe aktar<small>D-Note yedeği (.json) veya Evernote (.enex)</small></div></div>`;
+  if (secd) { $("body-settings").innerHTML = secd[1](); return; }
+  const THN = { light: "Açık", dark: "Koyu", sepia: "Sepya", system: "Sistem", midnight: "Gece Mavisi", forest: "Orman", lavender: "Lavanta", mint: "Nane" };
+  const mrow = (k, i, t, sub) => `<div class="srow" data-act="setSec" data-v="${k}">${ic(i)}<div class="st">${t}<small>${sub}</small></div>${ic("chev")}</div>`;
+  $("body-settings").innerHTML = `<div class="setg">Hesap</div><div class="srow" style="cursor:default"><span class="av" style="width:42px;height:42px">${avatarInner()}</span><div class="st">${esc((user && user.displayName) || "")}<small>${esc((user && user.email) || "")}</small></div></div>
+     <div class="setg">Ayarlar</div>
+     ${mrow("gorunum", "sparkle", "Görünüm", "Tema: " + (THN[S.theme] || "Sistem") + " · liste: " + (S.dense ? "kompakt" : "ayrıntılı"))}
+     ${mrow("yazi", "notes", "Not yazısı ve sayfa", "Yazı tipi, boyut, kalınlık, satır aralığı, kenar boşluğu")}
+     ${mrow("ana", "home", "Ana sayfa ve listeler", "Not defteri ve not başlığı yazıları, küçük resim")}
+     ${mrow("kullanim", "move", "Kullanım", "Artı düğmesi, alt çubuk, dikte sözlüğü")}
+     ${mrow("guvenlik", "lock", "Güvenlik", sec.hash ? (sec.appLock ? "Şifre açık · uygulama girişinde isteniyor" : "Şifre belirlendi") : "Şifre belirlenmedi")}
+     ${mrow("veri", "download", "Yedekleme ve veri", +store.get("dnote-lastexport", 0) ? "Son yedek: " + fmtDate(+store.get("dnote-lastexport", 0)) : "Yedekle, geri yükle, içe aktar, Drive")}
+     ${mrow("uygulama", "info", "Uygulama ve bildirimler", "Hatırlatıcılar, yükleme, yardım, tanı kaydı")}
+     <div class="setg">Hakkında</div><div class="srow" style="cursor:default"><div class="st">D-Note<small>Sürüm 45 · Bulut senkron · çevrimdışı çalışır · Firebase</small></div></div>
      <div class="srow" data-act="logout" style="color:var(--red)">${ic("logout")}<div class="st">Oturumu kapat</div></div>`;
 }
 
@@ -3012,6 +3032,7 @@ const ACT = {
     { i: "tag", t: "Yeniden adlandır", f: () => { const nm = (prompt("Yeni etiket adı:", t) || "").trim(); if (!nm || nm === t) return; notes.filter(n => (n.tags || []).includes(t)).forEach(n => setTags(n.id, [...new Set(n.tags.map(x => x === t ? nm : x))])); } },
     { i: "trash", t: "Etiketi sil", red: 1, f: () => { if (confirm(`"${t}" etiketi tüm notlardan kaldırılsın mı?`)) notes.filter(n => (n.tags || []).includes(t)).forEach(n => setTags(n.id, n.tags.filter(x => x !== t))); } }], { anchor: el, right: true }); },
   scOffNb: el => updateDoc(nbRef(el.dataset.v), { shortcut: false }), scOffNote: el => patchNote(el.dataset.v, { shortcut: false }),
+  setSec: el => go("settings", { sec: el.dataset.v }),
   tplUse: el => useTemplate(el.dataset.v),
   tplDel: el => { const t = UT.find(x => x.id === el.dataset.v); if (t && confirm(`"${t.n}" şablonu silinsin mi?`)) { UT = UT.filter(x => x.id !== t.id); utSave(); renderTemplates(); } },
   taskAdd: () => { const due = taskDue; addTask($("taskIn").value, due); $("taskIn").value = ""; taskDue = null; $("taskDueTxt").hidden = true; if (due) askNotif(); },

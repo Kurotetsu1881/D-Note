@@ -137,3 +137,7 @@ Sekmedeki küçük simge hâlâ eskiyse sekmeyi kapatıp açın.
 
 ## v44
 - Kalın yazı: İçerik kalınlığı "İnce" iken kalın (B) normal görünüyordu; kalın artık her ayarda belirgin.
+
+## v45
+- Ayarlar gruplandı: Görünüm, Not yazısı ve sayfa, Ana sayfa ve listeler, Kullanım, Güvenlik, Yedekleme ve veri, Uygulama ve bildirimler (ana menüden alt sayfalara).
+- Hız: uzun listelerde ekran dışındaki satırlar çizilmiyor (content-visibility), küçük resimler gecikmeli yükleniyor.
