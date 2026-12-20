@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>D-Note</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="favicon.ico?v=3" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-v3-32.png"><link rel="icon" type="image/png" sizes="64x64" href="favicon-v3-64.png">
-<link rel="apple-touch-icon" href="apple-touch-icon-v3.png">
+<link rel="icon" href="favicon.ico?v=5" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-v5-32.png"><link rel="icon" type="image/png" sizes="64x64" href="favicon-v5-64.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-v5.png">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js" crossorigin>
@@ -1413,7 +1413,7 @@ function renderSettings() {
      ${mrow("guvenlik", "lock", "Güvenlik", sec.hash ? (sec.appLock ? "Şifre açık · uygulama girişinde isteniyor" : "Şifre belirlendi") : "Şifre belirlenmedi")}
      ${mrow("veri", "download", "Yedekleme ve veri", +store.get("dnote-lastexport", 0) ? "Son yedek: " + fmtDate(+store.get("dnote-lastexport", 0)) : "Yedekle, geri yükle, içe aktar, Drive")}
      ${mrow("uygulama", "info", "Uygulama ve bildirimler", "Hatırlatıcılar, yükleme, yardım, tanı kaydı")}
-     <div class="setg">Hakkında</div><div class="srow" style="cursor:default"><div class="st">D-Note<small>Sürüm 47 · Bulut senkron · çevrimdışı çalışır · Firebase</small></div></div>
+     <div class="setg">Hakkında</div><div class="srow" style="cursor:default"><div class="st">D-Note<small>Sürüm 48 · Bulut senkron · çevrimdışı çalışır · Firebase</small></div></div>
      <div class="srow" data-act="logout" style="color:var(--red)">${ic("logout")}<div class="st">Oturumu kapat</div></div>`;
 }
 
@@ -2656,7 +2656,7 @@ function askNotif() { if ("Notification" in window && Notification.permission ==
 async function notify(title, body, tag) {
   toast("🔔 " + title);
   if (!("Notification" in window) || Notification.permission !== "granted") return;
-  try { const reg = await navigator.serviceWorker.ready; await reg.showNotification(title, { body, icon: "icon-v4-192.png", badge: "favicon-v3-32.png", tag }); } catch (e) { try { new Notification(title, { body, icon: "icon-192.png" }); } catch (e2) {} }
+  try { const reg = await navigator.serviceWorker.ready; await reg.showNotification(title, { body, icon: "icon-v5-192.png", badge: "favicon-v5-32.png", tag }); } catch (e) { try { new Notification(title, { body, icon: "icon-192.png" }); } catch (e2) {} }
 }
 setInterval(() => {
   if (!uid) return; const now = Date.now();

@@ -1,10 +1,10 @@
 // D-Note service worker: uygulamanın internetsiz açılmasını sağlar ve "Uygulamayı yükle" şartını karşılar
-const CACHE = "dnote-v47";
+const CACHE = "dnote-v48";
 const FONTS_CSS = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap";
 const LOCAL = [
   "./", "index.html", "manifest.json",
-  "logo.png", "logo-wordmark.png", "logo-home.png","logo-text.png", "favicon.ico", "favicon-v3-32.png", "favicon-v3-64.png",
-  "icon-v4-192.png", "icon-v4-512.png", "icon-v3-maskable-512.png", "apple-touch-icon-v3.png"
+  "logo.png", "logo-wordmark.png", "logo-home.png","logo-text.png", "favicon.ico", "favicon-v5-32.png", "favicon-v5-64.png",
+  "icon-v5-192.png", "icon-v5-512.png", "icon-v5-maskable-512.png", "apple-touch-icon-v5.png"
 ];
 const REMOTE = [
   "https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.snow.css",

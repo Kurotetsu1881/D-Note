@@ -148,3 +148,6 @@ Sekmedeki küçük simge hâlâ eskiyse sekmeyi kapatıp açın.
 
 ## v47
 - Tanı kaydındaki "Cannot set properties of null (textContent)" hatasına karşı sesli not kaydı, Drive ve şifre pencereleri korundu (pencere kapanınca yazılan metin hata vermez).
+
+## v48
+- Simge: D simgesi büyütüldü (beyaz zeminin ~%38'i yerine ~%62'si). Yeni dosyalar: icon-v5-*, favicon-v5-*, apple-touch-icon-v5.png, favicon.ico, logo.png.
